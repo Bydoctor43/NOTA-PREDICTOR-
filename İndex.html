@@ -1,0 +1,610 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#f5f7fa">
+<title>NOTA PREDICTOR</title>
+
+<style>
+:root{
+  --bg:#f4f6f9;
+  --surface:#ffffff;
+  --text:#172033;
+  --muted:#718096;
+  --line:#e5eaf0;
+  --primary:#2457d6;
+  --green:#15966a;
+  --red:#d94b55;
+  --orange:#d58b25;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:Arial,sans-serif;
+}
+.container{
+  max-width:1050px;
+  margin:auto;
+  padding:22px 16px 45px;
+}
+header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:12px 0 22px;
+  border-bottom:1px solid var(--line);
+  gap:12px;
+}
+.logo{
+  font-size:23px;
+  font-weight:800;
+  letter-spacing:1px;
+}
+.logo span{color:var(--primary)}
+.status{
+  color:var(--green);
+  font-size:12px;
+  font-weight:bold;
+}
+.subtitle{
+  color:var(--muted);
+  font-size:13px;
+  margin-top:6px;
+}
+h2{
+  font-size:16px;
+  margin:0 0 16px;
+}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(3,1fr);
+  gap:14px;
+  margin-top:20px;
+}
+.card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:18px;
+  box-shadow:0 3px 12px rgba(20,35,60,.035);
+}
+.metric-label{
+  font-size:12px;
+  color:var(--muted);
+}
+.metric-value{
+  font-size:25px;
+  font-weight:750;
+  margin-top:9px;
+}
+.metric-note{
+  color:var(--muted);
+  font-size:11px;
+  margin-top:5px;
+}
+.section{margin-top:18px}
+.input-row{
+  display:flex;
+  gap:10px;
+}
+input,button{
+  font:inherit;
+  border-radius:8px;
+}
+input{
+  min-width:0;
+  width:100%;
+  padding:13px;
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--text);
+  outline:none;
+}
+input:focus{
+  border-color:var(--primary);
+}
+button{
+  padding:12px 16px;
+  border:0;
+  background:var(--primary);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+button:active{transform:scale(.98)}
+button.secondary{
+  background:#edf1f7;
+  color:#34415a;
+}
+button.danger{
+  background:#fff0f0;
+  color:var(--red);
+}
+.actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:13px;
+}
+.actions button{font-size:12px}
+.muted{
+  color:var(--muted);
+  font-size:12px;
+  line-height:1.6;
+}
+.distribution{
+  display:flex;
+  flex-direction:column;
+  gap:15px;
+}
+.dist-row{
+  display:grid;
+  grid-template-columns:90px 1fr 55px;
+  gap:10px;
+  align-items:center;
+  font-size:12px;
+}
+.track{
+  height:10px;
+  background:#edf1f5;
+  border-radius:20px;
+  overflow:hidden;
+}
+.fill{
+  height:100%;
+  background:var(--primary);
+  border-radius:20px;
+}
+.history{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+.pill{
+  background:#f0f3f8;
+  border:1px solid var(--line);
+  border-radius:7px;
+  padding:8px 10px;
+  font-size:12px;
+  font-weight:bold;
+}
+.pill.low{color:var(--red)}
+.pill.mid{color:var(--orange)}
+.pill.high{color:var(--green)}
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:13px;
+}
+td,th{
+  padding:11px 8px;
+  border-bottom:1px solid var(--line);
+  text-align:left;
+}
+th{
+  color:var(--muted);
+  font-weight:normal;
+  font-size:11px;
+}
+.notice{
+  background:#f0f4ff;
+  border:1px solid #dce5ff;
+  color:#40557e;
+  border-radius:10px;
+  padding:13px;
+  font-size:12px;
+  line-height:1.6;
+  margin-top:18px;
+}
+.empty{
+  color:var(--muted);
+  font-size:13px;
+  padding:10px 0;
+}
+footer{
+  text-align:center;
+  color:var(--muted);
+  font-size:11px;
+  margin-top:25px;
+}
+@media(max-width:650px){
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .container{padding:15px 12px 35px}
+  .card{padding:14px}
+  .metric-value{font-size:22px}
+  .input-row{flex-direction:column}
+  .input-row button{width:100%}
+  header{align-items:flex-start;flex-direction:column}
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+
+<header>
+  <div>
+    <div class="logo">NOTA <span>PREDICTOR</span></div>
+    <div class="subtitle">Aviator Statistical Analysis Platform</div>
+  </div>
+  <div class="status">● SYSTEM READY</div>
+</header>
+
+<section class="card section">
+  <h2>Çarpan verisi girişi</h2>
+  <form id="entryForm" class="input-row">
+    <input id="multiplier" type="number" min="1" max="1000000"
+      step="0.01" placeholder="Örnek: 2.45" required>
+    <button type="submit">KAYDET</button>
+  </form>
+  <div class="muted" style="margin-top:10px">
+    Her tur sonucunu girdikten sonra kaydedebilirsin.
+    En son girilen sonuç listenin başında tutulur.
+  </div>
+  <div class="actions">
+    <button class="secondary" id="undoBtn">Son kaydı geri al</button>
+    <button class="secondary" id="exportBtn">Verileri indir</button>
+    <button class="secondary" id="importBtn">Veri içe aktar</button>
+    <input id="fileInput" type="file" accept=".json,application/json" hidden>
+  </div>
+</section>
+
+<div class="grid">
+  <div class="card">
+    <div class="metric-label">Toplam tur</div>
+    <div class="metric-value" id="total">0</div>
+    <div class="metric-note">Kaydedilen sonuçlar</div>
+  </div>
+  <div class="card">
+    <div class="metric-label">Ortalama çarpan</div>
+    <div class="metric-value" id="average">-</div>
+    <div class="metric-note">Tüm kayıtlar</div>
+  </div>
+  <div class="card">
+    <div class="metric-label">Medyan</div>
+    <div class="metric-value" id="median">-</div>
+    <div class="metric-note">Ortanca değer</div>
+  </div>
+  <div class="card">
+    <div class="metric-label">2.00 altı</div>
+    <div class="metric-value" id="lowRate">-</div>
+    <div class="metric-note">Geçmiş oran</div>
+  </div>
+  <div class="card">
+    <div class="metric-label">2.00 ve üzeri</div>
+    <div class="metric-value" id="highRate">-</div>
+    <div class="metric-note">Geçmiş oran</div>
+  </div>
+  <div class="card">
+    <div class="metric-label">En yüksek çarpan</div>
+    <div class="metric-value" id="maximum">-</div>
+    <div class="metric-note">Kayıtlı maksimum</div>
+  </div>
+</div>
+
+<section class="card section">
+  <h2>Çarpan dağılımı</h2>
+  <div id="distribution" class="distribution">
+    <div class="empty">Henüz veri girilmedi.</div>
+  </div>
+</section>
+
+<section class="card section">
+  <h2>Son 20 tur</h2>
+  <div id="recent" class="history">
+    <div class="empty">Henüz veri yok.</div>
+  </div>
+</section>
+
+<section class="card section">
+  <h2>Seri analizi</h2>
+  <table>
+    <tbody>
+      <tr>
+        <td>Son 10 turda 2.00 altı</td>
+        <td id="last10Low">-</td>
+      </tr>
+      <tr>
+        <td>Son 20 turda 2.00 altı</td>
+        <td id="last20Low">-</td>
+      </tr>
+      <tr>
+        <td>Ardışık 2.00 altı en uzun seri</td>
+        <td id="longestLow">-</td>
+      </tr>
+      <tr>
+        <td>Son 10 turun ortalaması</td>
+        <td id="last10Avg">-</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="muted" id="analysisMessage" style="margin-top:12px">
+    Analiz için veri bekleniyor.
+  </div>
+</section>
+
+<section class="card section">
+  <h2>Kayıt geçmişi</h2>
+  <div class="muted" id="historyCount">0 kayıt</div>
+  <div id="history" class="history" style="margin-top:12px">
+    <div class="empty">Henüz veri yok.</div>
+  </div>
+  <div class="actions">
+    <button class="danger" id="clearBtn">Tüm verileri sil</button>
+  </div>
+</section>
+
+<div class="notice">
+  <strong>Analiz sınırı:</strong> Bu platform geçmiş çarpanları
+  istatistiksel olarak inceler. Aviator sonuçlarının gelecekteki
+  değerlerini güvenilir biçimde tahmin edemez. Geçmiş sonuçlar
+  sonraki turun sonucunu garanti etmez.
+</div>
+
+<footer>NOTA PREDICTOR · STATISTICAL ENGINE V2.0</footer>
+
+</div>
+
+<script>
+"use strict";
+
+const STORAGE_KEY = "nota_predictor_v2";
+
+let values = [];
+let lastAdded = null;
+
+const $ = id => document.getElementById(id);
+
+function loadData(){
+  try{
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+    if(Array.isArray(saved)){
+      values = saved.filter(x =>
+        typeof x === "number" &&
+        Number.isFinite(x) &&
+        x >= 1 &&
+        x <= 1000000
+      );
+    }
+  }catch(error){
+    values = [];
+  }
+}
+
+function saveData(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(values));
+    return true;
+  }catch(error){
+    alert("Veriler kaydedilemedi. Tarayıcı depolama alanını kontrol et.");
+    return false;
+  }
+}
+
+function percentage(part,total){
+  return total ? (part / total * 100).toFixed(1) + "%" : "-";
+}
+
+function average(list){
+  if(!list.length) return null;
+  return list.reduce((sum,n)=>sum+n,0)/list.length;
+}
+
+function median(list){
+  if(!list.length) return null;
+  const sorted = [...list].sort((a,b)=>a-b);
+  const middle = Math.floor(sorted.length/2);
+  return sorted.length % 2
+    ? sorted[middle]
+    : (sorted[middle-1]+sorted[middle])/2;
+}
+
+function longestLowStreak(list){
+  let current = 0;
+  let longest = 0;
+
+  for(const value of list){
+    if(value < 2){
+      current++;
+      longest = Math.max(longest,current);
+    }else{
+      current = 0;
+    }
+  }
+  return longest;
+}
+
+function addValue(number){
+  if(!Number.isFinite(number) || number < 1 || number > 1000000){
+    alert("1 ile 1.000.000 arasında geçerli bir çarpan gir.");
+    return;
+  }
+
+  values.unshift(Number(number.toFixed(2)));
+  lastAdded = values[0];
+
+  if(saveData()) render();
+}
+
+function render(){
+  const total = values.length;
+
+  $("total").textContent = total;
+  $("historyCount").textContent = total + " kayıt";
+
+  if(!total){
+    $("average").textContent = "-";
+    $("median").textContent = "-";
+    $("lowRate").textContent = "-";
+    $("highRate").textContent = "-";
+    $("maximum").textContent = "-";
+    $("last10Low").textContent = "-";
+    $("last20Low").textContent = "-";
+    $("longestLow").textContent = "-";
+    $("last10Avg").textContent = "-";
+    $("analysisMessage").textContent = "Analiz için veri bekleniyor.";
+    $("distribution").innerHTML = '<div class="empty">Henüz veri girilmedi.</div>';
+    $("recent").innerHTML = '<div class="empty">Henüz veri yok.</div>';
+    $("history").innerHTML = '<div class="empty">Henüz veri yok.</div>';
+    return;
+  }
+
+  const low = values.filter(x=>x<2).length;
+  const high = total-low;
+  const mid = values.filter(x=>x>=2 && x<5).length;
+  const veryHigh = values.filter(x=>x>=5).length;
+
+  $("average").textContent = average(values).toFixed(2)+"x";
+  $("median").textContent = median(values).toFixed(2)+"x";
+  $("lowRate").textContent = percentage(low,total);
+  $("highRate").textContent = percentage(high,total);
+  $("maximum").textContent = Math.max(...values).toFixed(2)+"x";
+
+  const last10 = values.slice(0,10);
+  const last20 = values.slice(0,20);
+
+  $("last10Low").textContent =
+    percentage(last10.filter(x=>x<2).length,last10.length);
+
+  $("last20Low").textContent =
+    percentage(last20.filter(x=>x<2).length,last20.length);
+
+  $("longestLow").textContent = longestLowStreak(values)+" tur";
+
+  $("last10Avg").textContent = last10.length
+    ? average(last10).toFixed(2)+"x"
+    : "-";
+
+  const groups = [
+    {label:"1.00–1.99",count:low},
+    {label:"2.00–4.99",count:mid},
+    {label:"5.00–9.99",count:values.filter(x=>x>=5 && x<10).length},
+    {label:"10.00+",count:values.filter(x=>x>=10).length}
+  ];
+
+  $("distribution").innerHTML = groups.map(group=>{
+    const width = group.count/total*100;
+    return `
+      <div class="dist-row">
+        <span>${group.label}</span>
+        <div class="track">
+          <div class="fill" style="width:${width}%"></div>
+        </div>
+        <strong>${percentage(group.count,total)}</strong>
+      </div>`;
+  }).join("");
+
+  $("recent").innerHTML = values.slice(0,20).map(value=>{
+    const type = value<2 ? "low" : value<5 ? "mid" : "high";
+    return `<span class="pill ${type}">${value.toFixed(2)}x</span>`;
+  }).join("");
+
+  $("history").innerHTML = values.slice(0,100).map(value=>{
+    const type = value<2 ? "low" : value<5 ? "mid" : "high";
+    return `<span class="pill ${type}">${value.toFixed(2)}x</span>`;
+  }).join("");
+
+  if(total<30){
+    $("analysisMessage").textContent =
+      "Şu anda "+total+" kayıt var. Daha geniş bir geçmiş analizi için en az 30 kayıt önerilir. Bu sayı tahmin doğruluğu garantisi değildir.";
+  }else{
+    $("analysisMessage").textContent =
+      "İstatistikler "+total+" kayıt üzerinden hesaplandı. Sonuçlar geçmiş dağılımı gösterir; gelecek turun sonucunu göstermez.";
+  }
+}
+
+$("entryForm").addEventListener("submit",function(event){
+  event.preventDefault();
+  const input = $("multiplier");
+  const number = Number(input.value);
+
+  if(input.value.trim()==="") return;
+
+  addValue(number);
+  input.value = "";
+  input.focus();
+});
+
+$("undoBtn").addEventListener("click",function(){
+  if(!values.length) return;
+  values.shift();
+  lastAdded = null;
+  if(saveData()) render();
+});
+
+$("clearBtn").addEventListener("click",function(){
+  if(!values.length) return;
+  if(!confirm("Bütün kayıtlar kalıcı olarak silinsin mi?")) return;
+
+  values = [];
+  lastAdded = null;
+  if(saveData()) render();
+});
+
+$("exportBtn").addEventListener("click",function(){
+  const data = {
+    application:"NOTA PREDICTOR",
+    version:"2.0",
+    exportedAt:new Date().toISOString(),
+    values:values
+  };
+
+  const blob = new Blob(
+    [JSON.stringify(data,null,2)],
+    {type:"application/json"}
+  );
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "nota-predictor-data.json";
+  link.click();
+  URL.revokeObjectURL(url);
+});
+
+$("importBtn").addEventListener("click",()=>$("fileInput").click());
+
+$("fileInput").addEventListener("change",async function(event){
+  const file = event.target.files[0];
+  if(!file) return;
+
+  try{
+    const content = JSON.parse(await file.text());
+    const imported = Array.isArray(content) ? content : content.values;
+
+    if(!Array.isArray(imported)) throw new Error("Geçersiz dosya");
+
+    const cleaned = imported.filter(x =>
+      typeof x === "number" &&
+      Number.isFinite(x) &&
+      x >= 1 &&
+      x <= 1000000
+    );
+
+    if(!cleaned.length) throw new Error("Geçerli veri bulunamadı");
+
+    if(!confirm(cleaned.length+" kayıt içe aktarılsın mı? Mevcut kayıtlarla birleştirilecek.")){
+      event.target.value="";
+      return;
+    }
+
+    values = [...cleaned,...values];
+    if(saveData()) render();
+
+    alert(cleaned.length+" kayıt başarıyla içe aktarıldı.");
+  }catch(error){
+    alert("Dosya okunamadı. Geçerli bir NOTA JSON dosyası seç.");
+  }
+
+  event.target.value="";
+});
+
+loadData();
+render();
+</script>
+</body>
+</html>
