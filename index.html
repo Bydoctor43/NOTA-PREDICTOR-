@@ -328,6 +328,47 @@ footer{
 </section>
 
 <section class="card section">
+  
+<section class="card section">
+  <h2>V3.0 · Çoklu Tur Analizi</h2>
+
+  <div class="grid">
+    <div class="card">
+      <div class="metric-label">Son 5 tur ortalaması</div>
+      <div class="metric-value" id="last5Avg">-</div>
+    </div>
+
+    <div class="card">
+      <div class="metric-label">Son 10 tur ortalaması</div>
+      <div class="metric-value" id="v3Last10Avg">-</div>
+    </div>
+
+    <div class="card">
+      <div class="metric-label">Son 20 tur ortalaması</div>
+      <div class="metric-value" id="v3Last20Avg">-</div>
+    </div>
+
+    <div class="card">
+      <div class="metric-label">Son 5 tur düşük oranı</div>
+      <div class="metric-value" id="last5Low">-</div>
+    </div>
+
+    <div class="card">
+      <div class="metric-label">Son 20 tur yüksek oranı</div>
+      <div class="metric-value" id="last20High">-</div>
+    </div>
+
+    <div class="card">
+      <div class="metric-label">Son 20 tur 5x üzeri</div>
+      <div class="metric-value" id="last20Five">-</div>
+    </div>
+  </div>
+
+  <div class="notice" id="v3Message">
+    V3.0 analiz için veri bekliyor.
+  </div>
+</section>
+
   <h2>Kayıt geçmişi</h2>
   <div class="muted" id="historyCount">0 kayıt</div>
   <div id="history" class="history" style="margin-top:12px">
@@ -427,10 +468,50 @@ function addValue(number){
   values.unshift(Number(number.toFixed(2)));
   lastAdded = values[0];
 
+function updateV3(){
+  const last5 = values.slice(0,5);
+  const last10 = values.slice(0,10);
+  const last20 = values.slice(0,20);
+
+  const set = (id,value) => {
+    $(id).textContent = value;
+  };
+
+  if(!values.length){
+    ["last5Avg","v3Last10Avg","v3Last20Avg",
+     "last5Low","last20High","last20Five"].forEach(id=>set(id,"-"));
+
+    set("v3Message","V3.0 analiz için veri bekliyor.");
+    return;
+  }
+
+  const avgText = list =>
+    list.length ? average(list).toFixed(2)+"x" : "-";
+
+  set("last5Avg",avgText(last5));
+  set("v3Last10Avg",avgText(last10));
+  set("v3Last20Avg",avgText(last20));
+
+  set("last5Low",
+    percentage(last5.filter(x=>x<2).length,last5.length));
+
+  set("last20High",
+    percentage(last20.filter(x=>x>=2).length,last20.length));
+
+  set("last20Five",
+    percentage(last20.filter(x=>x>=5).length,last20.length));
+
+  set("v3Message",
+    "V3.0 aktif. Son 5, 10 ve 20 turun istatistikleri hesaplandı. Bu veriler gelecek turun sonucunu garanti etmez.");
+}
+
   if(saveData()) render();
 }
 
 function render(){
+  
+  updateV3();
+
   const total = values.length;
 
   $("total").textContent = total;
